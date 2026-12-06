@@ -1,6 +1,6 @@
 {
     "name": "@limbusfoundation/window-bound",
-    "version": "2.0.1",
+    "version": "1.0.0",
     "description": "Get and Set Window Properties",
     "publishConfig": {
         "access": "public"
