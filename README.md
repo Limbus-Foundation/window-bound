@@ -1,3 +1,6 @@
+
+<img width="100%" alt="window-bound-banner" src="https://github.com/user-attachments/assets/eda94421-5247-4e1a-a14f-c7f04a2cb3d6" />
+
 # Window Bound
 
 Read and control Windows windows from Node.js.
