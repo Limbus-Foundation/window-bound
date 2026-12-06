@@ -1,0 +1,48 @@
+{
+    "name": "@limbusfoundation/window-bound",
+    "version": "2.0.1",
+    "description": "Get and Set Window Properties",
+    "publishConfig": {
+        "access": "public"
+    },
+    "keywords": [
+        "window-bound",
+        "windows",
+        "properties",
+        "get",
+        "set",
+        "native",
+        "napi",
+        "rust"
+    ],
+    "napi": {
+        "name": "window-bound",
+        "binaryName": "window-bound",
+        "targets": ["x86_64-pc-windows-msvc"],  
+        "triples": {
+            "defaults": true
+        }
+    },
+    "license": "MIT",
+    "author": "Limbus Foundation",
+    "type": "module",
+    "types": "./typescript/dist/window-bound.d.ts",
+    "main": "./typescript/dist/window-bound.js",
+    "scripts": {
+        "build": "tsc",
+        "dev": "tsc --watch",
+        "test": "node ./typescript/test/test.js",
+        "build:native": "napi build --platform --release --esm"
+    },
+    "devDependencies": {
+        "@napi-rs/cli": "^3.10.5",
+        "@types/node": "^26.6.3",
+        "typescript": "^7.0.2"
+    },
+    "exports": {
+        ".": {
+            "types": "./typescript/dist/window-bound.d.ts",
+            "import": "./typescript/dist/window-bound.js"
+        }
+    }
+}

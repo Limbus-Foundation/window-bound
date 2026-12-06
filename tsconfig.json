@@ -1,0 +1,19 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "rootDir": "typescript/src",
+        "outDir": "typescript/dist",
+        "strict": true,
+        "esModuleInterop": true,
+        "forceConsistentCasingInFileNames": true,
+        "skipLibCheck": true,
+        "declaration": true,
+        "sourceMap": true,
+        "stripInternal": true,
+        "types": ["node"]
+    },
+    "include": ["typescript/src/**/*.ts"],
+    "exclude": ["typescript/dist", "node_modules"]
+}
