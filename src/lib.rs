@@ -1,3 +1,4 @@
+
 // (C) 2026 LIMBUS FOUNDATION & COMMUNITY | RHYAN EDUARDO | MIT LICENSE
 
 #[macro_use]
@@ -10,9 +11,9 @@ use std::mem::{size_of, zeroed};
 use std::ptr::null_mut;
 use std::sync::{Mutex, OnceLock};
 
-use windows_sys::Win32::Foundation::{GetLastError, HWND, LPARAM, RECT};
+use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, HWND, LPARAM, RECT};
 use windows_sys::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS};
-use windows_sys::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
+use windows_sys::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId, OpenProcess, QueryFullProcessImageNameW, PROCESS_QUERY_LIMITED_INFORMATION};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     BringWindowToTop,
     EnumWindows,
@@ -43,6 +44,10 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     WM_CLOSE,
 };
 
+// ---------------------------------------------------------------------------
+// TYPES
+// ---------------------------------------------------------------------------
+
 #[napi(object)]
 pub struct WindowPosition {
     pub x: i32,
@@ -61,6 +66,7 @@ pub struct WindowInfo {
     pub title: String,
     pub class_name: String,
     pub process_id: u32,
+    pub executable_path: Option<String>,
     pub x: i32,
     pub y: i32,
     pub width: i32,
@@ -288,6 +294,30 @@ fn is_listed(hwnd: HWND) -> bool {
     visible && has_title && !is_cloaked(hwnd) && class_of(hwnd) != "Progman"
 }
 
+fn executable_path_of(process_id: u32) -> Option<String> {
+    if process_id == 0 {
+        return None;
+    }
+
+    let process = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, process_id) };
+
+    if process.is_null() {
+        return None;
+    }
+
+    let mut buffer = vec![0u16; 32768];
+    let mut size = buffer.len() as u32;
+    let ok = unsafe { QueryFullProcessImageNameW(process, 0, buffer.as_mut_ptr(), &mut size) };
+
+    unsafe { CloseHandle(process) };
+
+    if ok == 0 {
+        return None;
+    }
+
+    Some(String::from_utf16_lossy(&buffer[..size as usize]))
+}
+
 fn build_info(hwnd: HWND) -> Result<WindowInfo> {
     let rect = read_rect(hwnd)?;
     let mut process_id: u32 = 0;
@@ -299,6 +329,7 @@ fn build_info(hwnd: HWND) -> Result<WindowInfo> {
         title: title_of(hwnd),
         class_name: class_of(hwnd),
         process_id,
+        executable_path: executable_path_of(process_id),
         x: rect.left,
         y: rect.top,
         width: rect.right - rect.left,
@@ -391,6 +422,7 @@ impl WindowBound {
             .collect())
     }
 
+    // "normal" | "maximized" | "minimized"
     #[napi]
     pub fn get_state(&self, handle: i64) -> Result<String> {
         Ok(state_of(valid_hwnd(handle)?).to_string())

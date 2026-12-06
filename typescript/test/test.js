@@ -24,6 +24,7 @@ const main = async () => {
 
 	const all = windowBound.getAllWindows();
 
+	console.log("[GET ALL WINDOWS] ", all);
 	console.log("[GET ALL WINDOWS] visibles :", all.length);
 	console.table(all.map(window => ({ handle: window.handle, title: window.title.slice(0, 40), state: window.state, x: window.x, y: window.y, width: window.width, height: window.height, focused: window.focused })));
 	console.log("[GET ALL WINDOWS] hided included:", windowBound.getAllWindows(true).length);

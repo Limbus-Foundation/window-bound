@@ -104,6 +104,7 @@ interface WindowInfo {
 	title: string;
 	className: string;
 	processId: number;
+	executablePath?: string;
 	x: number;
 	y: number;
 	width: number;
@@ -120,6 +121,7 @@ interface WindowInfo {
 | `title` | Window title |
 | `className` | Win32 window class name |
 | `processId` | Id of the process that owns the window |
+| `executablePath` | Full path of the process executable, such as `C:\Program Files\...\Code.exe`. `undefined` when Windows denies access to the process |
 | `x`, `y` | Position of the window's top-left corner |
 | `width`, `height` | Window size |
 | `state` | Window state |

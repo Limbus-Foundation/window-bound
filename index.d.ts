@@ -30,6 +30,7 @@ export interface WindowInfo {
   title: string
   className: string
   processId: number
+  executablePath?: string
   x: number
   y: number
   width: number
